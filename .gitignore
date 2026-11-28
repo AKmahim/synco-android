@@ -5,3 +5,7 @@ local.properties
 *.iml
 .kotlin/
 .DS_Store
+# Release signing key: never commit (back it up somewhere safe)
+*.jks
+*.keystore
+keystore.properties
