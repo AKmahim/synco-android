@@ -121,7 +121,14 @@ fun ConnectScreen(canGoBack: Boolean, onBack: () -> Unit, onOpenSettings: () -> 
 
     fun scanQr() {
         val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-        GmsBarcodeScanning.getClient(context, options).startScan()
+        val task = try {
+            GmsBarcodeScanning.getClient(context, options).startScan()
+        } catch (e: Exception) {
+            // Never let a scanner problem take the whole app down.
+            Toast.makeText(context, "QR scanner unavailable. Enter the IP address instead.", Toast.LENGTH_LONG).show()
+            return
+        }
+        task
             .addOnSuccessListener { barcode ->
                 val parsed = barcode.rawValue?.let { Target.fromPairingUri(it) }
                 if (parsed == null) {
@@ -135,6 +142,7 @@ fun ConnectScreen(canGoBack: Boolean, onBack: () -> Unit, onOpenSettings: () -> 
             .addOnFailureListener {
                 Toast.makeText(context, "QR scanner unavailable: ${it.message}", Toast.LENGTH_LONG).show()
             }
+            .addOnCanceledListener { /* user backed out of the scanner */ }
     }
 
     Column(
