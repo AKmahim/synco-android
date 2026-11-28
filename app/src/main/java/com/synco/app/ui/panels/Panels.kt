@@ -196,7 +196,7 @@ fun AppsPanel() {
                 .padding(start = 16.dp, end = 4.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Tap an app to open it on your Mac", color = RColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text("Tap an app to open it on your computer", color = RColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
             IconButton(onClick = { RemoteClient.request("apps") }) {
                 Icon(Icons.Filled.Refresh, "Refresh", tint = RColors.TextSecondary)
             }
@@ -427,7 +427,13 @@ fun PowerPanel() {
         AlertDialog(
             onDismissRequest = { pending = null },
             title = { Text("${p.label}?") },
-            text = { Text("Your Mac will ${p.label.lowercase()} now. Unsaved work may be lost.\n\nThe first time, macOS asks to let Synco control System Events.") },
+            text = {
+                val mac = (RemoteClient.state.value as? com.synco.app.net.ConnState.Connected)?.isWindows != true
+                Text(
+                    "Your computer will ${p.label.lowercase()} now. Unsaved work may be lost." +
+                        if (mac) "\n\nThe first time, macOS asks to let Synco control System Events." else ""
+                )
+            },
             confirmButton = {
                 TextButton(onClick = { RemoteClient.system(p.action); pending = null }) {
                     Text(p.label, color = Palette.Danger)
@@ -498,7 +504,7 @@ fun ClipboardPanel() {
                 OutlinedTextField(
                     text, { text = it },
                     modifier = Modifier.heightIn(min = 120.dp),
-                    placeholder = { Text("Text to put on your Mac's clipboard") },
+                    placeholder = { Text("Text to put on your computer's clipboard") },
                 )
             },
             confirmButton = {

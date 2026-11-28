@@ -32,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,7 +80,13 @@ fun ModifierRow(mods: ModifierState) {
             .height(50.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        for ((label, key) in listOf("Shift" to "shift", "Ctrl" to "ctrl", "Cmd" to "cmd", "Option" to "option")) {
+        val windows = (RemoteClient.state.collectAsState().value as? com.synco.app.net.ConnState.Connected)?.isWindows == true
+        val keys = if (windows) {
+            listOf("Shift" to "shift", "Ctrl" to "ctrl", "Win" to "win", "Alt" to "option")
+        } else {
+            listOf("Shift" to "shift", "Ctrl" to "ctrl", "Cmd" to "cmd", "Option" to "option")
+        }
+        for ((label, key) in keys) {
             val mode = mods.mode(key)
             KeyButton(
                 Modifier
@@ -95,7 +102,7 @@ fun ModifierRow(mods: ModifierState) {
             ) { KeyLabel(label, 15) }
         }
         IconKey(Icons.AutoMirrored.Filled.ViewQuilt, "App switcher") { RemoteClient.system("appswitcher") }
-        IconKey(Icons.Filled.Apps, "Launchpad") { RemoteClient.system("launchpad") }
+        IconKey(Icons.Filled.Apps, if (windows) "Start" else "Launchpad") { RemoteClient.system("launchpad") }
         IconKey(Icons.Filled.DesktopWindows, "Show desktop") { RemoteClient.system("desktop") }
     }
 }

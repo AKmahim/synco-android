@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.DesktopMac
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Warning
@@ -221,7 +222,10 @@ private fun TopBar(state: ConnState, focus: com.synco.app.net.FocusInfo?, onClic
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            Icon(Icons.Filled.DesktopMac, null, tint = Palette.TextMuted, modifier = Modifier.size(22.dp))
+            Icon(
+                if ((state as? ConnState.Connected)?.isWindows == true) Icons.Filled.Computer else Icons.Filled.DesktopMac,
+                null, tint = Palette.TextMuted, modifier = Modifier.size(22.dp),
+            )
             Box(
                 Modifier
                     .align(Alignment.TopEnd)

@@ -28,7 +28,15 @@ import kotlin.coroutines.cancellation.CancellationException
 sealed interface ConnState {
     data object Idle : ConnState
     data class Connecting(val target: Target, val reconnecting: Boolean = false) : ConnState
-    data class Connected(val target: Target, val computerName: String, val accessibilityOk: Boolean) : ConnState
+    data class Connected(
+        val target: Target,
+        val computerName: String,
+        val accessibilityOk: Boolean,
+        /** "macOS" or "Windows": decides labels like Cmd/Option vs Win/Alt. */
+        val os: String = "macOS",
+    ) : ConnState {
+        val isWindows: Boolean get() = os.equals("Windows", ignoreCase = true)
+    }
     data class NeedCode(val target: Target, val wrongCode: Boolean) : ConnState
     data class Failed(val target: Target, val message: String) : ConnState
 }
@@ -38,7 +46,7 @@ data class RemoteApp(val id: String, val name: String, val running: Boolean, val
 data class AppList(val dock: List<RemoteApp>, val other: List<RemoteApp>)
 
 /**
- * The single connection to a Mac. UI code calls the input helpers (move, click, key, …);
+ * The single connection to a computer (Mac or Windows PC). UI code calls the input helpers (move, click, key, …);
  * mouse/scroll deltas are coalesced so a slow link never builds up a backlog.
  */
 @SuppressLint("StaticFieldLeak") // holds the application context only
@@ -129,7 +137,7 @@ object RemoteClient {
                     attempt = 0
                     if (code != null && settings.rememberCode.value) settings.saveCode(target.id, code)
                     settings.lastTarget = target.serialize()
-                    _state.value = ConnState.Connected(target, result.name, result.accessibilityOk)
+                    _state.value = ConnState.Connected(target, result.name, result.accessibilityOk, result.os)
                     request("focus")
                     // Suspend until the link drops.
                     val reason = awaitClose()
@@ -160,7 +168,7 @@ object RemoteClient {
     }
 
     private sealed interface SessionResult {
-        data class Authenticated(val name: String, val accessibilityOk: Boolean) : SessionResult
+        data class Authenticated(val name: String, val accessibilityOk: Boolean, val os: String) : SessionResult
         data class NeedCode(val wrong: Boolean) : SessionResult
         data class Error(val message: String) : SessionResult
     }
@@ -213,7 +221,7 @@ object RemoteClient {
             "welcome" -> {
                 startSender(t)
                 startPing()
-                SessionResult.Authenticated(msg.optString("name", target.name), msg.optBoolean("ax", true))
+                SessionResult.Authenticated(msg.optString("name", target.name), msg.optBoolean("ax", true), msg.optString("os", "macOS"))
             }
             "auth" -> SessionResult.NeedCode(wrong = msg.optString("reason") == "wrong")
             else -> SessionResult.Error("Unexpected reply")
@@ -339,7 +347,7 @@ object RemoteClient {
         wake.trySend(Unit)
     }
 
-    /** [dx]/[dy] in Mac scroll pixels; positive y scrolls towards the top of the document. */
+    /** [dx]/[dy] in scroll pixels; positive y scrolls towards the top of the document. */
     fun scroll(dx: Float, dy: Float) {
         if (senderJob == null) return
         synchronized(lock) { scrollX += dx; scrollY += dy }

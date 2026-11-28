@@ -330,7 +330,7 @@ private fun DeviceNameDialog(onDismiss: () -> Unit) {
         title = { Text("Device Name") },
         text = {
             Column {
-                Text("Shown on your Mac as the connected device.", color = RColors.TextSecondary)
+                Text("Shown on your computer as the connected device.", color = RColors.TextSecondary)
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(name, { name = it.take(40) }, singleLine = true)
             }

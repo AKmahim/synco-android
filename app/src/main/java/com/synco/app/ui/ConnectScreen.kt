@@ -181,7 +181,7 @@ fun ConnectScreen(canGoBack: Boolean, onBack: () -> Unit, onOpenSettings: () -> 
             items(wifi, key = { it.id }) { t -> ComputerRow(t, state) { select(t) } }
             if (wifi.isEmpty() && !scanning) {
                 item {
-                    HintRow("No computers found. Open Synco on your Mac and make sure both devices are on the same Wi-Fi network, or tap + to scan its QR code.")
+                    HintRow("No computers found. Open Synco on your Mac or PC and make sure both devices are on the same Wi-Fi network, or tap + to scan its QR code.")
                 }
             }
 
@@ -328,7 +328,7 @@ private fun AddComputerDialog(onDismiss: () -> Unit, onScanQr: () -> Unit, onCon
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "On your Mac: Synco Preferences → Show QR Code",
+                    "On your computer: Synco Preferences → Show QR Code",
                     fontSize = 12.sp,
                     color = RColors.TextSecondary,
                 )
