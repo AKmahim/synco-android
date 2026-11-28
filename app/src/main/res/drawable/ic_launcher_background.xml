@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Lime gradient of the Synco app icon (logo artwork is in drawable-*dpi/ic_launcher_foreground.png). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF54C88A" />
+    <gradient
+        android:angle="270"
+        android:startColor="#FFCBFB3A"
+        android:endColor="#FFA3F80A"
+        android:type="linear" />
 </shape>
